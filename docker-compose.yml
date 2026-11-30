@@ -1,0 +1,36 @@
+# Backing services only. Rails + Vite run natively via bin/dev.
+#   docker compose up -d
+services:
+  postgres:
+    image: postgres:19.0
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rails_boilerplate
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: rails_boilerplate_development
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rails_boilerplate"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6383:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:

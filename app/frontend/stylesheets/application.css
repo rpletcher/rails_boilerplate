@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
+
+/* Tell Tailwind where to look for class names outside app/frontend */
+@source "../../views";
+@source "../../helpers";
+@source "../../components";
+
+@theme {
+  /* Project design tokens, e.g. --color-brand-500: oklch(0.6 0.2 260); */
+}

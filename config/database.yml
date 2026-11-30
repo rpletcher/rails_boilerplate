@@ -1,0 +1,38 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+# Local Postgres runs in Docker (see docker-compose.yml, host port 5436).
+local: &local
+  host:     <%= ENV.fetch("DB_HOST", "localhost") %>
+  port:     <%= ENV.fetch("DB_PORT", "5436") %>
+  username: <%= ENV.fetch("DB_USER", "rails_boilerplate") %>
+  password: <%= ENV.fetch("DB_PASSWORD", "password") %>
+
+development:
+  <<: [*default, *local]
+  database: <%= ENV.fetch("DB_NAME", "rails_boilerplate_development") %>
+
+test:
+  <<: [*default, *local]
+  database: <%= ENV.fetch("DB_TEST_NAME", "rails_boilerplate_test") %>
+
+# Production uses DATABASE_URL. Solid Cache / Queue / Cable each get their own
+# database; set CACHE_DATABASE_URL etc. or let them default to suffixed names.
+production:
+  primary: &primary_production
+    <<: *default
+    url: <%= ENV["DATABASE_URL"] %>
+  cache:
+    <<: *primary_production
+    url: <%= ENV.fetch("CACHE_DATABASE_URL") { ENV["DATABASE_URL"].to_s.sub(/(\/[^\/?]+)(\?|$)/, '\1_cache\2') } %>
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    url: <%= ENV.fetch("QUEUE_DATABASE_URL") { ENV["DATABASE_URL"].to_s.sub(/(\/[^\/?]+)(\?|$)/, '\1_queue\2') } %>
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    url: <%= ENV.fetch("CABLE_DATABASE_URL") { ENV["DATABASE_URL"].to_s.sub(/(\/[^\/?]+)(\?|$)/, '\1_cable\2') } %>
+    migrations_paths: db/cable_migrate
